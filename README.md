@@ -52,7 +52,9 @@ python ../../results/collect_results.py                  # paper tables -> resul
 cd ../inference_test && python inference_benchmark.py   # inference times
 ```
 
-`USE_SLURM=1 ./train_model.sh ...` submits the runs via `sbatch`.
+On a Slurm cluster, run `USE_SLURM=1 ./train_model.sh ...` on the login node: every run is
+submitted as its own job, which activates the conda env `peanut` (set `CONDA_ENV=<name>` to
+use another env).
 
 ## Citation
 

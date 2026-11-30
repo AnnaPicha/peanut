@@ -8,8 +8,11 @@
 # Each run gets its own folder in this directory, e.g. peanut_a_wpS_v1_8_0_3_0/ or
 # peanut_md17_aspirin_v1_8_0_3_0/ (<dataset>_<version>_<cutoff_long>_<cutoff_short>);
 # equivariant-only runs are prefixed peanut_equiv_.
-# Set USE_SLURM=1 to submit every run with sbatch (adapt the #SBATCH lines below),
-# otherwise the runs are executed one after the other.
+#
+# Run this script on the login node; do not submit it with sbatch itself.
+# Set USE_SLURM=1 to submit every run as its own job (adapt the #SBATCH lines below);
+# the job activates the conda env $CONDA_ENV (default: peanut).
+# Without USE_SLURM the runs are executed one after the other in the current shell.
 
 set -e
 experiment=${1:?usage: ./train_model.sh wps|wps_equiv|md17 [version]}
@@ -55,6 +58,9 @@ for solute in $solutes; do
 #SBATCH --output=${job_name}.out
 #SBATCH --error=${job_name}.err
 #SBATCH --gres=gpu:1
+
+eval "\$(conda shell.bash hook)"
+conda activate ${CONDA_ENV:-peanut}
 
 ${cmd}
 EOL
