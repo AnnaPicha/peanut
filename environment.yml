@@ -19,5 +19,4 @@ dependencies:
   - rdkit
   - pip
   - pip:
-      - extxyz
       - -e .

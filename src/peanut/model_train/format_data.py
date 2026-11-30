@@ -8,13 +8,11 @@ import numpy as np
 import h5py
 from ase.data import chemical_symbols
 from ase import Atoms, units
-from ase.io import write
+from ase.io import read, write
 import os
 import tqdm
 from rdkit import Chem
 import torch
-
-from extxyz import read
 
 
 def format_data_xyz(repo_root: str, dataset: str):
@@ -104,17 +102,21 @@ def xyz_to_pt(repo_root: str, xyz_file_name: str, output_file=None):
     dataset = []
 
     try:
-        frames = read(xyz_file)  # read all frames
+        frames = read(xyz_file, index=":")  # read all frames
     except Exception as e:
         print(f"Error reading the xyz file: {e}")
         return
 
     for atoms in frames:
-        energy = atoms.info.get("energy", None)
+        # ASE stores energy / forces from extxyz files in a calculator, older readers in info / arrays
+        results = atoms.calc.results if atoms.calc is not None else {}
+        energy = atoms.info.get("energy", results.get("energy"))
         total_energy = atoms.info.get("total_energy", None)
-        forces = atoms.arrays.get("forces", None)
+        forces = atoms.arrays.get("forces", results.get("forces"))
 
         if energy is not None and forces is not None:
+            energy = float(energy)
+            total_energy = float(total_energy) if total_energy is not None else None
             data = {
                 "symbols": atoms.get_chemical_symbols(),
                 "positions": atoms.get_positions(),

@@ -26,7 +26,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-data = ["h5py", "ase", "rdkit", "extxyz"]
+data = ["h5py", "ase", "rdkit"]
 
 [tool.setuptools]
 package-dir = { "" = "src" }
