@@ -34,7 +34,7 @@ class RBFLayer(torch.nn.Module):
         return torch.exp(-self.gamma * diff**2)
 
 
-class PeanutModel_E3NN_MultEquivariant_TP_MultSchnet(torch.nn.Module):
+class PeanutModel(torch.nn.Module):
     """
     PEANUT hybrid model.
 

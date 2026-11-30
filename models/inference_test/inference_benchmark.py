@@ -21,7 +21,7 @@ import torch
 import yaml
 from torch.utils.data import DataLoader
 
-from peanut.building_blocks.model import PeanutModel_E3NN_MultEquivariant_TP_MultSchnet
+from peanut.building_blocks.model import PeanutModel
 from peanut.model_train.data_loader import MoleculeEnergyDataset
 from peanut.utils import collate_molecules, get_model_config
 
@@ -76,7 +76,7 @@ def main():
             "specs": {"cutoff_short": v["cutoff_short"], "cutoff_long": v["cutoff_long"]},
             "peanut_model": {"n_long_layers": v["n_long_layers"]},
         })
-        model = PeanutModel_E3NN_MultEquivariant_TP_MultSchnet(config_data=config).to(device)
+        model = PeanutModel(config_data=config).to(device)
         checkpoint = torch.load(os.path.join(variant_dir, v["model_path"]), map_location=device)
         model.load_state_dict(checkpoint["model_state_dict"])
         model.eval()

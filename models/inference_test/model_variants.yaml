@@ -1,70 +1,70 @@
 # Model variants for inference_benchmark.py (model paths relative to this file).
 # The model is built from ../../config.yaml with the cutoffs / n_long_layers given here.
 # Paper timings (results/wps_inference_timing.tsv) were measured on an RTX 4090; the hybrid
-# timings there used the architecturally identical GAMMAFINAL v1 checkpoints.
+# timings there were measured with architecturally identical checkpoints of an earlier v1 run.
 
 hybrid_8_0_0_0:
   cutoff_short: 0.0
   cutoff_long: 8.0
   n_long_layers: 2
-  model_path: ../train_model/FINAL_peanut_e3nn_mult_equivariant_tp_multschnet_a_wpS_v1_8_0_0_0/500epochs_bs8_training/best_model_peanutmodel_e3nn_multequivariant_tp_multschnet.pt
+  model_path: ../train_model/peanut_a_wpS_v1_8_0_0_0/500epochs_bs8_training/best_model.pt
 
 hybrid_8_0_2_0:
   cutoff_short: 2.0
   cutoff_long: 8.0
   n_long_layers: 2
-  model_path: ../train_model/FINAL_peanut_e3nn_mult_equivariant_tp_multschnet_a_wpS_v1_8_0_2_0/500epochs_bs8_training/best_model_peanutmodel_e3nn_multequivariant_tp_multschnet.pt
+  model_path: ../train_model/peanut_a_wpS_v1_8_0_2_0/500epochs_bs8_training/best_model.pt
 
 hybrid_8_0_2_5:
   cutoff_short: 2.5
   cutoff_long: 8.0
   n_long_layers: 2
-  model_path: ../train_model/FINAL_peanut_e3nn_mult_equivariant_tp_multschnet_a_wpS_v1_8_0_2_5/500epochs_bs8_training/best_model_peanutmodel_e3nn_multequivariant_tp_multschnet.pt
+  model_path: ../train_model/peanut_a_wpS_v1_8_0_2_5/500epochs_bs8_training/best_model.pt
 
 hybrid_8_0_3_0:
   cutoff_short: 3.0
   cutoff_long: 8.0
   n_long_layers: 2
-  model_path: ../train_model/FINAL_peanut_e3nn_mult_equivariant_tp_multschnet_a_wpS_v1_8_0_3_0/500epochs_bs8_training/best_model_peanutmodel_e3nn_multequivariant_tp_multschnet.pt
+  model_path: ../train_model/peanut_a_wpS_v1_8_0_3_0/500epochs_bs8_training/best_model.pt
 
 hybrid_8_0_3_5:
   cutoff_short: 3.5
   cutoff_long: 8.0
   n_long_layers: 2
-  model_path: ../train_model/FINAL_peanut_e3nn_mult_equivariant_tp_multschnet_a_wpS_v1_8_0_3_5/500epochs_bs8_training/best_model_peanutmodel_e3nn_multequivariant_tp_multschnet.pt
+  model_path: ../train_model/peanut_a_wpS_v1_8_0_3_5/500epochs_bs8_training/best_model.pt
 
 hybrid_8_0_4_0:
   cutoff_short: 4.0
   cutoff_long: 8.0
   n_long_layers: 2
-  model_path: ../train_model/FINAL_peanut_e3nn_mult_equivariant_tp_multschnet_a_wpS_v1_8_0_4_0/500epochs_bs8_training/best_model_peanutmodel_e3nn_multequivariant_tp_multschnet.pt
+  model_path: ../train_model/peanut_a_wpS_v1_8_0_4_0/500epochs_bs8_training/best_model.pt
 
 equiv_only_8_0_2_0:
   cutoff_short: 2.0
   cutoff_long: 8.0
   n_long_layers: 0
-  model_path: ../train_model/FINALEQUIV_peanut_e3nn_mult_equivariant_tp_multschnet_a_wpS_v1_8_0_2_0/500epochs_bs8_training/best_model_peanutmodel_e3nn_multequivariant_tp_multschnet.pt
+  model_path: ../train_model/peanut_equiv_a_wpS_v1_8_0_2_0/500epochs_bs8_training/best_model.pt
 
 equiv_only_8_0_2_5:
   cutoff_short: 2.5
   cutoff_long: 8.0
   n_long_layers: 0
-  model_path: ../train_model/FINALEQUIV_peanut_e3nn_mult_equivariant_tp_multschnet_a_wpS_v1_8_0_2_5/500epochs_bs8_training/best_model_peanutmodel_e3nn_multequivariant_tp_multschnet.pt
+  model_path: ../train_model/peanut_equiv_a_wpS_v1_8_0_2_5/500epochs_bs8_training/best_model.pt
 
 equiv_only_8_0_3_0:
   cutoff_short: 3.0
   cutoff_long: 8.0
   n_long_layers: 0
-  model_path: ../train_model/FINALEQUIV_peanut_e3nn_mult_equivariant_tp_multschnet_a_wpS_v1_8_0_3_0/500epochs_bs8_training/best_model_peanutmodel_e3nn_multequivariant_tp_multschnet.pt
+  model_path: ../train_model/peanut_equiv_a_wpS_v1_8_0_3_0/500epochs_bs8_training/best_model.pt
 
 equiv_only_8_0_3_5:
   cutoff_short: 3.5
   cutoff_long: 8.0
   n_long_layers: 0
-  model_path: ../train_model/FINALEQUIV_peanut_e3nn_mult_equivariant_tp_multschnet_a_wpS_v1_8_0_3_5/500epochs_bs8_training/best_model_peanutmodel_e3nn_multequivariant_tp_multschnet.pt
+  model_path: ../train_model/peanut_equiv_a_wpS_v1_8_0_3_5/500epochs_bs8_training/best_model.pt
 
 equiv_only_8_0_4_0:
   cutoff_short: 4.0
   cutoff_long: 8.0
   n_long_layers: 0
-  model_path: ../train_model/FINALEQUIV_peanut_e3nn_mult_equivariant_tp_multschnet_a_wpS_v1_8_0_4_0/500epochs_bs8_training/best_model_peanutmodel_e3nn_multequivariant_tp_multschnet.pt
+  model_path: ../train_model/peanut_equiv_a_wpS_v1_8_0_4_0/500epochs_bs8_training/best_model.pt

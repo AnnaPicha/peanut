@@ -18,7 +18,7 @@ up to `r_cut`. `r_short = 0` gives the scalar-only, `n_long_layers = 0` the equi
 ## Installation
 
 ```bash
-git clone https://github.com/AnnaPicha/PEANUT.git && cd PEANUT
+git clone https://github.com/AnnaPicha/peanut.git && cd peanut
 conda env create -f environment.yml    # or: mamba env create -f environment.yml
 conda activate peanut
 ```

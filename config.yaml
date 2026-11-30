@@ -3,7 +3,7 @@
 # command line (see models/train_model/train_model.sh).
 
 model:
-  model_type: "peanut_e3nn_mult_equivariant_tp_multschnet"
+  model_type: "peanut"
 
 peanut_model:
   hidden_scalar: 32            # scalar features (0e) per atom

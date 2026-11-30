@@ -1,7 +1,7 @@
 """
 Collect the test-set metrics of all paper runs into the tables of the paper.
 
-Reads models/train_model/eval_{FINAL,FINALEQUIV}_*/energy_metrics_epoch_0.csv
+Reads models/train_model/eval_peanut{,_equiv}_*/energy_metrics_epoch_0.csv
 (written by models/train_model/evaluate_model.sh) and writes
 
     wps_results.csv   Table 4: energy MAE [eV/atom], force MAE [eV/A], mean/std over v1-v3
@@ -18,7 +18,6 @@ import pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RUNS = os.path.join(HERE, "..", "models", "train_model")
-MODEL = "peanut_e3nn_mult_equivariant_tp_multschnet"
 VERSIONS = ["v1", "v2", "v3"]
 
 # number of atoms per MD17 molecule (energy MAE is stored per atom)
@@ -33,10 +32,10 @@ def read_mae(eval_dir):
 
 def wps_table():
     rows = []
-    for model, prefix, cutoffs in [("hybrid", "FINAL", ["0_0", "2_0", "2_5", "3_0", "3_5", "4_0"]),
-                                   ("equivariant_only", "FINALEQUIV", ["2_0", "2_5", "3_0", "3_5", "4_0"])]:
+    for model, prefix, cutoffs in [("hybrid", "peanut", ["0_0", "2_0", "2_5", "3_0", "3_5", "4_0"]),
+                                   ("equivariant_only", "peanut_equiv", ["2_0", "2_5", "3_0", "3_5", "4_0"])]:
         for c in cutoffs:
-            maes = [read_mae(f"eval_{prefix}_{MODEL}_a_wpS_{v}_8_0_{c}") for v in VERSIONS]
+            maes = [read_mae(f"eval_{prefix}_a_wpS_{v}_8_0_{c}") for v in VERSIONS]
             e, f = pd.Series([m[0] for m in maes]), pd.Series([m[1] for m in maes])
             rows.append({
                 "model": "scalar_only" if c == "0_0" else model,
@@ -51,7 +50,7 @@ def md17_table():
     rows = []
     for mol, n_atoms in MD17_ATOMS.items():
         for c in ["0_0", "2_0", "2_5", "3_0"]:
-            maes = [read_mae(f"eval_FINAL_{MODEL}_md17_{mol}_{v}_1250_8_0_{c}") for v in VERSIONS]
+            maes = [read_mae(f"eval_peanut_md17_{mol}_{v}_8_0_{c}") for v in VERSIONS]
             e = pd.Series([m[0] * n_atoms for m in maes])
             f = pd.Series([m[1] for m in maes])
             rows.append({

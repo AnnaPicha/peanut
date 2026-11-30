@@ -6,7 +6,7 @@ Training:
         --database md17 --md17_solute aspirin --dataset_size 1250 --version v1 --num_epochs 1000
 
 Evaluation of a trained model on the test split:
-    python make_model.py --evaluate_model True --model_path <run>/best_model_*.pt \
+    python make_model.py --evaluate_model True --model_path <run>/best_model.pt \
         --config_file <run>/config_data.json [same data arguments as above]
 
 Command-line arguments override the values in the config file. Training writes a
@@ -19,9 +19,7 @@ import pandas as pd
 import torch
 from torch.utils.data import random_split, DataLoader
 
-from peanut.building_blocks.model import (
-     PeanutModel_E3NN_MultEquivariant_TP_MultSchnet 
-)
+from peanut.building_blocks.model import PeanutModel
 from peanut.model_train.data_loader import MoleculeEnergyDataset
 from peanut.utils import collate_molecules, get_model_config
 from peanut.model_train.save_training_losses import (
@@ -493,7 +491,7 @@ def make_model():
     Set up data, model and optimizer from `config_data` and train the PEANUT model.
 
     The best model (lowest weighted validation loss) is saved as
-    best_model_<class>.pt; every `evaluation_interval` epochs the current model is
+    best_model.pt; every `evaluation_interval` epochs the current model is
     checkpointed and the best model is evaluated on the validation split.
     Training stops early if all validation losses stagnate.
     """
@@ -649,8 +647,8 @@ def make_model():
     #############   Model, Optimizer and Scheduler Initialization   ##############
     ################################################################################
     logging.info(f"Initializing model and optimizer for model {model_type}...")
-    if model_type.lower() == "peanut_e3nn_mult_equivariant_tp_multschnet":
-        modelClass = PeanutModel_E3NN_MultEquivariant_TP_MultSchnet
+    if model_type.lower() == "peanut":
+        modelClass = PeanutModel
     else:
         raise NotImplementedError(f"Model type '{model_type}' not implemented.")
 
@@ -823,7 +821,7 @@ def make_model():
                     "optimizer_state_dict": optimizer.state_dict(),
                     "loss": validation_loss,
                 },
-                f"best_model_{modelClass.__name__.lower()}.pt",
+                "best_model.pt",
             )
             logging.info(f"✅ New best model saved at epoch {epoch}")
 
@@ -835,7 +833,7 @@ def make_model():
                     "optimizer_state_dict": optimizer.state_dict(),
                     "loss": avg_total,
                 },
-                f"current_model_{modelClass.__name__.lower()}.pt",
+                "current_model.pt",
             )
             logging.info(f"Checkpoint saved at epoch {epoch}")
 
@@ -843,7 +841,7 @@ def make_model():
             logging.info(f"🔎 Evaluating best model on test set after epoch {epoch}...")
 
             best_checkpoint = torch.load(
-                f"best_model_{modelClass.__name__.lower()}.pt", map_location=device
+                "best_model.pt", map_location=device
             )
             best_model = modelClass(config_data=config_data).to(device)
             best_model.load_state_dict(best_checkpoint["model_state_dict"])
@@ -975,8 +973,8 @@ if __name__ == "__main__":
 
 
         
-        if model_type.lower() == "peanut_e3nn_mult_equivariant_tp_multschnet":
-            modelClass = PeanutModel_E3NN_MultEquivariant_TP_MultSchnet
+        if model_type.lower() == "peanut":
+            modelClass = PeanutModel
         else:
             raise NotImplementedError(f"Model type '{model_type}' not implemented.")
         model = modelClass(config_data=config_data).to(device)

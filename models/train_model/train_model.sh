@@ -5,7 +5,9 @@
 #   ./train_model.sh wps_equiv  [v1|v2|v3]   equivariant-only on WPS       (cutoff_short 2.0-4.0, 500 epochs)
 #   ./train_model.sh md17       [v1|v2|v3]   hybrid + scalar-only on MD17  (cutoff_short 0.0-3.0, 1000 epochs, 8 molecules)
 #
-# Each run gets its own folder <PREFIX>_<model>_<dataset>_..._<cutoffs>/ in this directory.
+# Each run gets its own folder in this directory, e.g. peanut_a_wpS_v1_8_0_3_0/ or
+# peanut_md17_aspirin_v1_8_0_3_0/ (<dataset>_<version>_<cutoff_long>_<cutoff_short>);
+# equivariant-only runs are prefixed peanut_equiv_.
 # Set USE_SLURM=1 to submit every run with sbatch (adapt the #SBATCH lines below),
 # otherwise the runs are executed one after the other.
 
@@ -13,17 +15,16 @@ set -e
 experiment=${1:?usage: ./train_model.sh wps|wps_equiv|md17 [version]}
 version=${2:-v1}
 
-model="peanut_e3nn_mult_equivariant_tp_multschnet"
 config="../../../config.yaml"
 cutoff_long=8.0
 dataset_size=1250
 extra_args=""
 
 case "$experiment" in
-  wps)       database="a_wpS"; prefix="FINAL";      num_epochs=500;  cutoffs="0.0 2.0 2.5 3.0 3.5 4.0"; solutes="a_wpS" ;;
-  wps_equiv) database="a_wpS"; prefix="FINALEQUIV"; num_epochs=500;  cutoffs="2.0 2.5 3.0 3.5 4.0"
+  wps)       database="a_wpS"; prefix="peanut";      num_epochs=500;  cutoffs="0.0 2.0 2.5 3.0 3.5 4.0"; solutes="a_wpS" ;;
+  wps_equiv) database="a_wpS"; prefix="peanut_equiv"; num_epochs=500;  cutoffs="2.0 2.5 3.0 3.5 4.0"
              solutes="a_wpS"; extra_args="--n_long_layers 0" ;;
-  md17)      database="md17";  prefix="FINAL";      num_epochs=1000; cutoffs="0.0 2.0 2.5 3.0"
+  md17)      database="md17";  prefix="peanut";      num_epochs=1000; cutoffs="0.0 2.0 2.5 3.0"
              solutes="aspirin benzene ethanol malonaldehyde naphthalene salicylic_acid toluene uracil" ;;
   *) echo "unknown experiment: $experiment"; exit 1 ;;
 esac
@@ -36,13 +37,13 @@ for solute in $solutes; do
     if [ "$database" = "a_wpS" ]; then
       name="${database}_${version}"
     else
-      name="${database}_${solute}_${version}_${dataset_size}"
+      name="${database}_${solute}_${version}"
     fi
-    job_name="${model}_${name}_${cutoff_comb}"
-    run_dir="${prefix}_${job_name}"
+    run_dir="${prefix}_${name}_${cutoff_comb}"
+    job_name="${run_dir}"
     mkdir -p "$run_dir"
 
-    cmd="python ../../../src/peanut/model_train/make_model.py --model_type ${model} \
+    cmd="python ../../../src/peanut/model_train/make_model.py \
 --cutoff_long ${cutoff_long} --cutoff_short ${cutoff_short} --output_log_file training \
 --config_file ${config} --num_epochs ${num_epochs} --database ${database} --version ${version} \
 --md17_solute ${solute} --dataset_size ${dataset_size} ${extra_args}"
