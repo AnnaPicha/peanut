@@ -1,0 +1,23 @@
+name: peanut
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - pytorch            # conda-forge build; picks a CUDA build if a GPU driver is found
+  - nnpops             # neighbour search (must come from the same channel as pytorch)
+  - pytorch_scatter
+  - pytorch_geometric  # MD17 download / split files
+  - e3nn
+  - numpy
+  - pandas
+  - matplotlib
+  - tqdm
+  - pyyaml
+  # only needed to rebuild the WPS dataset from the SPICE hdf5 file
+  - h5py
+  - ase
+  - rdkit
+  - pip
+  - pip:
+      - extxyz
+      - -e .

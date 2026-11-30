@@ -1,0 +1,56 @@
+# PEANUT configuration used for all experiments in the paper.
+# Cutoffs, dataset, version and number of epochs are set per run via the
+# command line (see models/train_model/train_model.sh).
+
+model:
+  model_type: "peanut_e3nn_mult_equivariant_tp_multschnet"
+
+peanut_model:
+  hidden_scalar: 32            # scalar features (0e) per atom
+  hidden_vector: 32            # vector features (1o) per atom in the equivariant block
+  spherical_harmonic_l: 1      # l_max of the spherical harmonics
+  symmetry_functions_b: 32     # number of Gaussian radial basis functions G
+  rbf_gamma: 10.0              # width parameter of the Gaussians, exp(-gamma (r - mu_k)^2)
+  radial_mlp_hidden: 64        # hidden size of the MLP producing the tensor-product weights
+  n_eq_updates: 2              # number of equivariant updates N_e
+  n_long_layers: 2             # number of scalar updates N_s (0 = equivariant-only baseline)
+
+specs:
+  cutoff_long: 8.0             # r_cut, scalar updates [Angstrom]
+  cutoff_short: 3.0            # r_short, equivariant updates [Angstrom] (0 = scalar-only baseline)
+  transition_start_inner: 0.8  # B for the short-range smoothing function
+  transition_start_outer: 0.8  # B for the long-range smoothing function
+  num_elements: 10             # size of the element embedding (H C N O F P S Cl Br I)
+
+training:
+  num_epochs: 500              # paper: 500 (WPS), 1000 (MD17)
+  batch_size: 8
+  learning_rate: 1e-3
+  optimizer: "Adam"
+  device: "cuda"
+  evaluation_interval: 20      # checkpoint + plots every n epochs
+  log_file: "training"
+  loss_function_energy: "MSE"
+  loss_function_forces: "MAE"
+  loss_function_validation: "MSE"  # metric for model selection / early stopping
+  total_loss_normalization: False
+  early_stopping_patience: 10
+  early_stopping_threshold: 1e-5
+  learning_rate_patience: 10   # ReduceLROnPlateau
+  learning_rate_reduce_factor: 0.5
+
+loss:
+  lambda_e: [0.1, 0.4]         # energy weight before / after the switch
+  lambda_f: [10.0, 5.0]        # force weight before / after the switch
+  change_weights_at_fraction: 0.8
+
+data:
+  dataset_name: "a_wpS"        # "a_wpS" (WPS) or "md17"
+  dataset_path: "data/a_wpS"
+  version: "v1"                # split version v1 / v2 / v3
+  md17_solute: "aspirin"
+  dataset_size: "1250"
+  use_fixed_split: True        # use the split files created by get_splits.py
+  random_seed: 42              # torch seed for model initialisation / batching
+  shuffle: True                # only used if use_fixed_split is False
+  split: [0.8, 0.2]            # only used if use_fixed_split is False

@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Editors / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Data (created locally, see README)
+data/*
+!data/a_wpS.hdf5
+!data/md17_offsets/
+data/md17_offsets/*
+!data/md17_offsets/max_offsets.csv
+
+# Training / evaluation runs, checkpoints and logs (kept locally only)
+models/train_model/*
+!models/train_model/train_model.sh
+!models/train_model/evaluate_model.sh
+models/inference_test/*
+!models/inference_test/inference_benchmark.py
+!models/inference_test/model_variants.yaml
+*.pt
+*.out
+*.err
+*.log
+*.slurm

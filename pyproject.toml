@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools<81", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "peanut"
+version = "0.1.0"
+description = "PEANUT: hybrid equivariant-scalar message passing for machine-learned interatomic potentials"
+readme = "README.md"
+authors = [
+    { name = "Anna Katharina Picha", email = "anna.katharina.picha@univie.ac.at" }
+]
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+# NNPOps (neighbour search) is only available via conda-forge, see environment.yml
+dependencies = [
+    "torch",
+    "e3nn",
+    "torch_scatter",
+    "torch_geometric",
+    "numpy",
+    "pandas",
+    "matplotlib",
+    "tqdm",
+    "pyyaml",
+]
+
+[project.optional-dependencies]
+data = ["h5py", "ase", "rdkit", "extxyz"]
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
