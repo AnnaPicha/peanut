@@ -1,73 +1,64 @@
 #!/bin/bash
-# Train the PEANUT models of the paper.
+# Submit the training runs of the paper as Slurm jobs (one job per run).
 #
-#   ./train_model.sh wps        [v1|v2|v3]   hybrid + scalar-only on WPS   (cutoff_short 0.0-4.0, 500 epochs)
-#   ./train_model.sh wps_equiv  [v1|v2|v3]   equivariant-only on WPS       (cutoff_short 2.0-4.0, 500 epochs)
-#   ./train_model.sh md17       [v1|v2|v3]   hybrid + scalar-only on MD17  (cutoff_short 0.0-3.0, 1000 epochs, 8 molecules)
+#   ./train_model.sh wps|wps_equiv|md17 [v1|v2|v3]
 #
-# Each run gets its own folder in this directory, e.g. peanut_a_wpS_v1_8_0_3_0/ or
-# peanut_md17_aspirin_v1_8_0_3_0/ (<dataset>_<version>_<cutoff_long>_<cutoff_short>);
-# equivariant-only runs are prefixed peanut_equiv_.
+#   wps        hybrid + scalar-only on WPS    (cutoff_short 0.0-4.0, 500 epochs)
+#   wps_equiv  equivariant-only on WPS        (cutoff_short 2.0-4.0, 500 epochs)
+#   md17       hybrid + scalar-only on MD17   (cutoff_short 0.0-3.0, 1000 epochs, 8 molecules)
 #
-# Run this script on the login node; do not submit it with sbatch itself.
-# Set USE_SLURM=1 to submit every run as its own job (adapt the #SBATCH lines below);
-# the job activates the conda env $CONDA_ENV (default: peanut).
-# Without USE_SLURM the runs are executed one after the other in the current shell.
+# Each run gets its own folder peanut[_equiv]_<dataset>_<version>_<cutoff_long>_<cutoff_short>/
+# containing the job script train.slurm and, once trained, <epochs>epochs_bs8_training/.
+# Adapt the #SBATCH lines and env_name below to your cluster.
+# Without Slurm, run the python command from train.slurm directly in the run folder.
 
-set -e
-experiment=${1:?usage: ./train_model.sh wps|wps_equiv|md17 [version]}
+experiment=$1
 version=${2:-v1}
-
-config="../../../config.yaml"
+env_name="peanut"
 cutoff_long=8.0
-dataset_size=1250
 extra_args=""
 
 case "$experiment" in
-  wps)       database="a_wpS"; prefix="peanut";      num_epochs=500;  cutoffs="0.0 2.0 2.5 3.0 3.5 4.0"; solutes="a_wpS" ;;
-  wps_equiv) database="a_wpS"; prefix="peanut_equiv"; num_epochs=500;  cutoffs="2.0 2.5 3.0 3.5 4.0"
-             solutes="a_wpS"; extra_args="--n_long_layers 0" ;;
-  md17)      database="md17";  prefix="peanut";      num_epochs=1000; cutoffs="0.0 2.0 2.5 3.0"
+  wps)       database="a_wpS"; prefix="peanut";       num_epochs=500;  cutoffs="0.0 2.0 2.5 3.0 3.5 4.0"; solutes="a_wpS" ;;
+  wps_equiv) database="a_wpS"; prefix="peanut_equiv"; num_epochs=500;  cutoffs="2.0 2.5 3.0 3.5 4.0";     solutes="a_wpS"
+             extra_args="--n_long_layers 0" ;;
+  md17)      database="md17";  prefix="peanut";       num_epochs=1000; cutoffs="0.0 2.0 2.5 3.0"
              solutes="aspirin benzene ethanol malonaldehyde naphthalene salicylic_acid toluene uracil" ;;
-  *) echo "unknown experiment: $experiment"; exit 1 ;;
+  *) echo "usage: ./train_model.sh wps|wps_equiv|md17 [v1|v2|v3]"; exit 1 ;;
 esac
 
 cd "$(dirname "$0")"
 
 for solute in $solutes; do
+  if [ "$database" = "a_wpS" ]; then
+    name="a_wpS_${version}";            split="../../data/a_wpS_train_${version}.pt"
+  else
+    name="md17_${solute}_${version}";   split="../../data/MD17_1250_${version}_${solute}_train.pt"
+  fi
+  if [ ! -f "$split" ]; then
+    echo "Missing ${split#../../} - run prepare_data.py and get_splits.py first (see README)."
+    exit 1
+  fi
+
   for cutoff_short in $cutoffs; do
-    cutoff_comb="${cutoff_long//./_}_${cutoff_short//./_}"
-    if [ "$database" = "a_wpS" ]; then
-      name="${database}_${version}"
-    else
-      name="${database}_${solute}_${version}"
-    fi
-    run_dir="${prefix}_${name}_${cutoff_comb}"
-    job_name="${run_dir}"
+    run_dir="${prefix}_${name}_${cutoff_long//./_}_${cutoff_short//./_}"
     mkdir -p "$run_dir"
-
-    cmd="python ../../../src/peanut/model_train/make_model.py \
---cutoff_long ${cutoff_long} --cutoff_short ${cutoff_short} --output_log_file training \
---config_file ${config} --num_epochs ${num_epochs} --database ${database} --version ${version} \
---md17_solute ${solute} --dataset_size ${dataset_size} ${extra_args}"
-
-    if [ "${USE_SLURM:-0}" = "1" ]; then
-      cat > "${run_dir}/${job_name}.slurm" <<EOL
+    cat > "$run_dir/train.slurm" <<EOL
 #!/bin/bash
-#SBATCH --job-name=${job_name}
-#SBATCH --output=${job_name}.out
-#SBATCH --error=${job_name}.err
+#SBATCH --job-name=${run_dir}
+#SBATCH --output=train.out
+#SBATCH --error=train.err
 #SBATCH --gres=gpu:1
+##SBATCH -p <partition>
 
 eval "\$(conda shell.bash hook)"
-conda activate ${CONDA_ENV:-peanut}
+conda activate ${env_name}
 
-${cmd}
+python ../../../src/peanut/model_train/make_model.py --config_file ../../../config.yaml \\
+  --database ${database} --md17_solute ${solute} --dataset_size 1250 --version ${version} \\
+  --cutoff_long ${cutoff_long} --cutoff_short ${cutoff_short} --num_epochs ${num_epochs} \\
+  --output_log_file training ${extra_args}
 EOL
-      (cd "$run_dir" && sbatch "${job_name}.slurm")
-    else
-      echo ">>> $run_dir"
-      (cd "$run_dir" && eval "$cmd" > "${job_name}.out" 2> "${job_name}.err")
-    fi
+    (cd "$run_dir" && sbatch train.slurm) && echo "Job submitted: $run_dir"
   done
 done

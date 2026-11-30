@@ -44,17 +44,17 @@ overridden on the command line (see the scripts below).
 
 ## Training and evaluation
 
+The scripts submit one Slurm job per run; adapt the `#SBATCH` lines and the conda env name
+at the top of the scripts to your cluster. Without Slurm, run the `python` command from the
+generated `train.slurm` / `eval.slurm` directly in the run folder.
+
 ```bash
 cd models/train_model
 ./train_model.sh wps v1          # hybrid + scalar-only on WPS (also: wps_equiv, md17; versions v1-v3)
-./evaluate_model.sh wps v1       # test-set MAEs -> eval_<run>/energy_metrics_epoch_0.csv
+./evaluate_model.sh wps v1       # after training: test-set MAEs -> eval_<run>/energy_metrics_epoch_0.csv
 python ../../results/collect_results.py                  # paper tables -> results/
 cd ../inference_test && python inference_benchmark.py   # inference times
 ```
-
-On a Slurm cluster, run `USE_SLURM=1 ./train_model.sh ...` on the login node: every run is
-submitted as its own job, which activates the conda env `peanut` (set `CONDA_ENV=<name>` to
-use another env).
 
 ## Citation
 
