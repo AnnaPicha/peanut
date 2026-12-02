@@ -11,6 +11,9 @@ NeurIPS 2026 workshops:
 - [Representations for Physical Sciences](https://representations-physical-sciences.github.io/workshop-2026/) – [paper](https://representations-physical-sciences.github.io/workshop-2026/papers/paper-26.html)
 - [ML4Molecules: Agentic Systems for Molecular Sciences](https://moleculediscovery.github.io/workshop2026/) – [OpenReview](https://openreview.net/forum?id=VD6juA681Z)
 
+Pre-print:
+- [arXiv](https://arxiv.org/abs/2612.01844)
+
 PEANUT is a machine-learned interatomic potential that uses equivariant message passing
 (e3nn) only within a short cutoff `r_short` and cheap scalar, distance-based message passing
 up to `r_cut`. `r_short = 0` gives the scalar-only, `n_long_layers = 0` the equivariant-only baseline.
